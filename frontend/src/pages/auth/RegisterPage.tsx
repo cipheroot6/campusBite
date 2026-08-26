@@ -109,7 +109,13 @@ export default function RegisterPage() {
               </p>
             </div>
 
-            <div className="space-y-5">
+            <form 
+              className="space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (email && password && name) register.mutate()
+              }}
+            >
               {register.isError && (
                 <div className="text-sm font-medium text-red-400 bg-red-400/10 p-3 rounded-xl text-center border border-red-400/20">
                   {/* @ts-ignore */}
@@ -182,8 +188,8 @@ export default function RegisterPage() {
               </div>
 
               <Button 
+                type="submit"
                 className="w-full h-12 bg-white text-black hover:bg-neutral-200 font-medium transition-all rounded-xl mt-4 flex items-center justify-center gap-2 group" 
-                onClick={() => register.mutate()} 
                 disabled={register.isPending || !email || !password || !name}
               >
                 {register.isPending ? 'Creating account...' : 'Sign up'}
@@ -196,7 +202,7 @@ export default function RegisterPage() {
                   Sign in
                 </Link>
               </div>
-            </div>
+            </form>
           </>
         )}
       </div>

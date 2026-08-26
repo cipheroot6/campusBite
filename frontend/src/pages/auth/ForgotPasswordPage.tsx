@@ -67,7 +67,13 @@ export default function ForgotPasswordPage() {
               </p>
             </div>
 
-            <div className="space-y-5">
+            <form 
+              className="space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (email) forgotPassword.mutate()
+              }}
+            >
               <div className="space-y-2.5">
                 <Label htmlFor="email" className="text-white/60 text-xs font-medium uppercase tracking-wider">Email</Label>
                 <Input 
@@ -82,8 +88,8 @@ export default function ForgotPasswordPage() {
               </div>
 
               <Button 
+                type="submit"
                 className="w-full h-12 bg-white text-black hover:bg-neutral-200 font-medium transition-all rounded-xl mt-4 flex items-center justify-center gap-2 group" 
-                onClick={() => forgotPassword.mutate()} 
                 disabled={forgotPassword.isPending || !email}
               >
                 {forgotPassword.isPending ? 'Sending...' : 'Send Reset Link'}
@@ -95,7 +101,7 @@ export default function ForgotPasswordPage() {
                   &larr; Back to Sign in
                 </Link>
               </div>
-            </div>
+            </form>
           </>
         )}
       </div>

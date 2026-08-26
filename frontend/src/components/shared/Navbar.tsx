@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { ShoppingCart, LogOut, Utensils } from 'lucide-react'
+import { ShoppingCart, LogOut, Utensils, Settings } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { useCartStore } from '@/store/cart'
 import { Button } from '@/components/ui/button'
@@ -68,6 +68,13 @@ export default function Navbar() {
             <span className="text-sm font-medium">{user.name}</span>
             <Badge variant="secondary" className="capitalize text-xs">{user.role}</Badge>
           </div>
+          
+          <Link to="/settings">
+            <Button variant="ghost" size="icon" title="Settings" className="rounded-full hover:bg-white/10 hover:text-white transition-colors">
+              <Settings className="h-4 w-4 text-white/70" />
+              <span className="sr-only">Settings</span>
+            </Button>
+          </Link>
           
           <Button variant="ghost" size="icon" onClick={handleLogout} title="Log out" className="rounded-full hover:bg-white/10 hover:text-white transition-colors">
             <LogOut className="h-4 w-4 text-white/70" />

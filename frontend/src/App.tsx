@@ -10,6 +10,7 @@ import RegisterPage from '@/pages/auth/RegisterPage'
 import VerifyEmailPage from '@/pages/auth/VerifyEmailPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
+import UserSettingsPage from '@/pages/shared/UserSettingsPage'
 
 // Student
 import MenuPage from '@/pages/student/MenuPage'
@@ -62,6 +63,8 @@ export default function App() {
             <Route path="/admin/users" element={<RoleGuard roles={["admin"]}><AdminUsers /></RoleGuard>} />
             <Route path="/admin/analytics" element={<RoleGuard roles={["admin"]}><AdminAnalytics /></RoleGuard>} />
             <Route path="/admin/settings" element={<RoleGuard roles={["admin"]}><AdminSettings /></RoleGuard>} />
+            
+            <Route path="/settings" element={<RoleGuard roles={["student", "staff", "admin"]}><UserSettingsPage /></RoleGuard>} />
           </Route>
         </Routes>
       </BrowserRouter>

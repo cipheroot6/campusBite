@@ -67,3 +67,4 @@ test_*.py
 test_*.js
 test_*.ts
 test_*.tsx
+DEVPLAN.md
