@@ -130,7 +130,7 @@ async def cancel_order(order_id: str, current_user: User = Depends(get_current_u
         raise HTTPException(status_code=400, detail="Cannot cancel order in current status")
         
     # Update to cancelled
-    update_response = supabase.table("orders").update({"status": "cancelled"}).eq("id", order_id).execute()
+    supabase.table("orders").update({"status": "cancelled"}).eq("id", order_id).execute()
     
     # Refetch to get items
     refetch = supabase.table("orders").select("*, order_items(*)").eq("id", order_id).execute()

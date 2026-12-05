@@ -26,6 +26,86 @@ const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
   cancelled: null
 }
 
+const OrderColumn = ({ 
+  title, 
+  status, 
+  icon: Icon, 
+  orders: columnOrders, 
+  onUpdateStatus, 
+  isUpdating 
+}: { 
+  title: string, 
+  status: OrderStatus, 
+  icon: any, 
+  orders: Order[], 
+  onUpdateStatus: (orderId: string, status: OrderStatus) => void, 
+  isUpdating: boolean 
+}) => (
+  <div className="flex flex-col h-full bg-muted/30 rounded-xl p-4 border border-border/50">
+    <div className="flex items-center justify-between mb-4 pb-2 border-b">
+      <h3 className="font-semibold text-lg flex items-center gap-2">
+        <Icon className="w-5 h-5" />
+        {title}
+      </h3>
+      <Badge variant="secondary">{columnOrders.length}</Badge>
+    </div>
+    
+    <div className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-thin">
+      {columnOrders.length === 0 ? (
+        <div className="text-center py-8 text-muted-foreground text-sm">No orders</div>
+      ) : (
+        columnOrders.map(order => (
+          <Card key={order.id} className="shadow-sm border-l-4 border-l-primary/60">
+            <CardHeader className="p-3 pb-2 flex flex-row items-start justify-between space-y-0">
+              <div>
+                <CardTitle className="text-sm font-mono text-muted-foreground">
+                  #{order.id.split('-')[0].toUpperCase()}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </CardDescription>
+              </div>
+              <div className="text-right">
+                <div className="font-bold text-lg leading-none">{order.pickup_token}</div>
+                <div className="text-[10px] text-muted-foreground uppercase mt-1 tracking-wider">Token</div>
+              </div>
+            </CardHeader>
+            <Separator className="my-1" />
+            <CardContent className="p-3 pt-2">
+              <ul className="text-sm space-y-1">
+                {order.items.map(item => (
+                  <li key={item.id} className="flex items-start justify-between">
+                    <span className="font-medium">{item.quantity}× {item.name}</span>
+                    {item.special_instructions && (
+                      <span className="text-[10px] italic text-muted-foreground max-w-[50%] text-right line-clamp-2">
+                        Note: {item.special_instructions}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+            {NEXT_STATUS[status] && (
+              <CardFooter className="p-3 pt-0">
+                <Button 
+                  className="w-full text-xs h-8" 
+                  variant={status === 'ready' ? 'default' : 'secondary'}
+                  onClick={() => onUpdateStatus(order.id, NEXT_STATUS[status]!)}
+                  disabled={isUpdating}
+                >
+                  Move to {formatOrderStatus(NEXT_STATUS[status]!)}
+                  <ArrowRight className="w-3 h-3 ml-2" />
+                </Button>
+              </CardFooter>
+            )}
+          </Card>
+        ))
+      )}
+    </div>
+  </div>
+)
+
+
 export default function StaffDashboard() {
   const queryClient = useQueryClient()
 
@@ -98,70 +178,6 @@ export default function StaffDashboard() {
     ready: activeOrders.filter(o => o.status === 'ready'),
   }
 
-  const OrderColumn = ({ title, status, icon: Icon, orders: columnOrders }: { title: string, status: OrderStatus, icon: any, orders: Order[] }) => (
-    <div className="flex flex-col h-full bg-muted/30 rounded-xl p-4 border border-border/50">
-      <div className="flex items-center justify-between mb-4 pb-2 border-b">
-        <h3 className="font-semibold text-lg flex items-center gap-2">
-          <Icon className="w-5 h-5" />
-          {title}
-        </h3>
-        <Badge variant="secondary">{columnOrders.length}</Badge>
-      </div>
-      
-      <div className="flex-1 overflow-y-auto space-y-4 pr-1 scrollbar-thin">
-        {columnOrders.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground text-sm">No orders</div>
-        ) : (
-          columnOrders.map(order => (
-            <Card key={order.id} className="shadow-sm border-l-4 border-l-primary/60">
-              <CardHeader className="p-3 pb-2 flex flex-row items-start justify-between space-y-0">
-                <div>
-                  <CardTitle className="text-sm font-mono text-muted-foreground">
-                    #{order.id.split('-')[0].toUpperCase()}
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </CardDescription>
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-lg leading-none">{order.pickup_token}</div>
-                  <div className="text-[10px] text-muted-foreground uppercase mt-1 tracking-wider">Token</div>
-                </div>
-              </CardHeader>
-              <Separator className="my-1" />
-              <CardContent className="p-3 pt-2">
-                <ul className="text-sm space-y-1">
-                  {order.items.map(item => (
-                    <li key={item.id} className="flex items-start justify-between">
-                      <span className="font-medium">{item.quantity}× {item.name}</span>
-                      {item.special_instructions && (
-                        <span className="text-[10px] italic text-muted-foreground max-w-[50%] text-right line-clamp-2">
-                          Note: {item.special_instructions}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-              {NEXT_STATUS[status] && (
-                <CardFooter className="p-3 pt-0">
-                  <Button 
-                    className="w-full text-xs h-8" 
-                    variant={status === 'ready' ? 'default' : 'secondary'}
-                    onClick={() => updateStatus.mutate({ orderId: order.id, status: NEXT_STATUS[status]! })}
-                    disabled={updateStatus.isPending}
-                  >
-                    Move to {formatOrderStatus(NEXT_STATUS[status]!)}
-                    <ArrowRight className="w-3 h-3 ml-2" />
-                  </Button>
-                </CardFooter>
-              )}
-            </Card>
-          ))
-        )}
-      </div>
-    </div>
-  )
 
   return (
     <div className="space-y-6 h-[calc(100vh-6rem)] flex flex-col">
@@ -196,10 +212,10 @@ export default function StaffDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 flex-1 overflow-hidden min-h-0">
-        <OrderColumn title="New Orders" status="placed" icon={Clock} orders={groupedOrders.placed} />
-        <OrderColumn title="Confirmed" status="confirmed" icon={CheckCircle2} orders={groupedOrders.confirmed} />
-        <OrderColumn title="Preparing" status="preparing" icon={ChefHat} orders={groupedOrders.preparing} />
-        <OrderColumn title="Ready for Pickup" status="ready" icon={Package} orders={groupedOrders.ready} />
+        <OrderColumn title="New Orders" status="placed" icon={Clock} orders={groupedOrders.placed} onUpdateStatus={(id, s) => updateStatus.mutate({ orderId: id, status: s })} isUpdating={updateStatus.isPending} />
+        <OrderColumn title="Confirmed" status="confirmed" icon={CheckCircle2} orders={groupedOrders.confirmed} onUpdateStatus={(id, s) => updateStatus.mutate({ orderId: id, status: s })} isUpdating={updateStatus.isPending} />
+        <OrderColumn title="Preparing" status="preparing" icon={ChefHat} orders={groupedOrders.preparing} onUpdateStatus={(id, s) => updateStatus.mutate({ orderId: id, status: s })} isUpdating={updateStatus.isPending} />
+        <OrderColumn title="Ready for Pickup" status="ready" icon={Package} orders={groupedOrders.ready} onUpdateStatus={(id, s) => updateStatus.mutate({ orderId: id, status: s })} isUpdating={updateStatus.isPending} />
       </div>
     </div>
   )

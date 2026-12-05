@@ -23,7 +23,7 @@ export default function AdminUsers() {
       try {
         const { data } = await api.get('/users')
         return data
-      } catch (e) {
+      } catch {
         return [] // Fallback
       }
     }

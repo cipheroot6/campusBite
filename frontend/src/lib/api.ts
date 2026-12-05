@@ -24,7 +24,7 @@ api.interceptors.response.use(
         
         original.headers.Authorization = `Bearer ${data.access_token}`
         return api(original)
-      } catch (e) {
+      } catch {
         localStorage.clear()
         window.location.href = '/login'
       }

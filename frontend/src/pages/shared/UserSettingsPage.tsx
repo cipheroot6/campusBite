@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { User, KeyRound, Save } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { useMutation } from '@tanstack/react-query'
@@ -13,20 +13,20 @@ export default function UserSettingsPage() {
   const { user, setUser } = useAuthStore()
   
   // Profile state
-  const [name, setName] = useState('')
-  const [department, setDepartment] = useState('')
-  
+  const [name, setName] = useState(user?.name || '')
+  const [department, setDepartment] = useState(user?.department || '')
+  const [prevUser, setPrevUser] = useState(user)
+
   // Password state
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '')
-      setDepartment(user.department || '')
-    }
-  }, [user])
+  if (user !== prevUser) {
+    setPrevUser(user)
+    setName(user?.name || '')
+    setDepartment(user?.department || '')
+  }
 
   const updateProfile = useMutation({
     mutationFn: async () => {

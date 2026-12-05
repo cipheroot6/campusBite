@@ -62,9 +62,23 @@ frontend/dist-ssr/
 .omo/
 DEVPLAN.md
 
-# Exclude scratch test files
-test_*.py
-test_*.js
-test_*.ts
-test_*.tsx
-DEVPLAN.md
+# Playwright & browser artifacts
+.playwright/
+.playwright-mcp/
+playwright-report/
+test-results/
+blob-report/
+
+# Lint / test / coverage outputs
+flake8_output.txt
+lint_output.txt
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
+
+# Exclude root scratch test files (allow backend/tests/ and frontend/src/)
+/test_*.py
+/test_*.js
+/test_*.ts
+/test_*.tsx

@@ -25,7 +25,7 @@ export default function AdminSettings() {
       // Mock API call to save settings
       await new Promise(resolve => setTimeout(resolve, 800))
       toast.success('Settings saved successfully')
-    } catch (e) {
+    } catch {
       toast.error('Failed to save settings')
     } finally {
       setIsSaving(false)

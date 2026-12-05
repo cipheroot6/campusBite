@@ -62,7 +62,7 @@ export default function OrderDetailPage() {
   const currentStepIndex = useMemo(() => {
     if (!order) return -1
     return STATUS_STEPS.indexOf(order.status)
-  }, [order?.status])
+  }, [order])
 
   if (isLoading) return <div className="p-8 text-center animate-pulse">Loading order details...</div>
   if (!order) return <div className="p-8 text-center text-destructive">Order not found.</div>

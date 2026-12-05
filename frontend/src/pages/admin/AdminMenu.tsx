@@ -33,6 +33,7 @@ export default function AdminMenu() {
   const [categoryId, setCategoryId] = useState('')
   const [isAvailable, setIsAvailable] = useState(true)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [hasFile, setHasFile] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
 
   const { data: categories } = useQuery<Category[]>({
@@ -58,6 +59,7 @@ export default function AdminMenu() {
     setCategoryId('')
     setIsAvailable(true)
     setEditingItem(null)
+    setHasFile(false)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -190,9 +192,9 @@ export default function AdminMenu() {
               <div className="grid gap-2">
                 <Label htmlFor="image">Image</Label>
                 <div className="flex items-center gap-2">
-                  <Input id="image" type="file" accept="image/*" ref={fileInputRef} className="cursor-pointer" />
+                  <Input id="image" type="file" accept="image/*" ref={fileInputRef} className="cursor-pointer" onChange={(e) => setHasFile(!!e.target.files?.length)} />
                 </div>
-                {editingItem?.image_url && !fileInputRef.current?.value && (
+                {editingItem?.image_url && !hasFile && (
                   <p className="text-xs text-muted-foreground">Current image: <a href={editingItem.image_url} target="_blank" rel="noreferrer" className="text-primary hover:underline">View</a></p>
                 )}
               </div>

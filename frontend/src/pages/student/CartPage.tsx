@@ -88,7 +88,7 @@ export default function CartPage() {
             })
             toast.success('Payment successful!')
             navigate(`/orders/${order.id}`)
-          } catch (e) {
+          } catch {
             toast.error('Payment verification failed.')
             navigate(`/orders/${order.id}`)
           }
